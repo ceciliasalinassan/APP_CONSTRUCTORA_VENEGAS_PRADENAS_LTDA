@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modo Obra PRO - Constructora Venegas Pradenas</title>
+  <style>
+    :root{--azul:#061b49;--azul2:#064cc2;--celeste:#03c8ff;--verde:#16a34a;--rojo:#dc2626;--amarillo:#f59e0b;--gris:#eef4f8;--txt:#0f172a}
+    *{box-sizing:border-box} body{margin:0;background:linear-gradient(180deg,#eaf3f9,#f8fbff);font-family:Arial,Helvetica,sans-serif;color:var(--txt)}
+    .wrap{max-width:1180px;margin:auto;padding:14px}.header{background:linear-gradient(135deg,#02133a,#064cc2);color:white;border-radius:22px;padding:18px;box-shadow:0 10px 24px #0f172a33;text-align:center}.logo{width:170px;max-width:55%;border-radius:10px}.header h1{margin:8px 0 4px;font-size:26px}.header p{margin:0;color:#d7eeff}.grid{display:grid;gap:14px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+    .card{background:white;border-radius:18px;padding:16px;box-shadow:0 6px 18px #0f172a18;border:1px solid #d8e4ef}.stat{font-size:13px;color:#64748b}.num{font-size:30px;font-weight:800;color:#0756ce}.btn{border:0;border-radius:12px;padding:12px 14px;font-weight:800;color:white;cursor:pointer;width:100%;font-size:15px}.green{background:var(--verde)}.red{background:var(--rojo)}.blue{background:var(--azul2)}.dark{background:#17233a}.amber{background:var(--amarillo)}.ghost{background:#eef4ff;color:#063c9b;border:1px solid #bed4ff}
+    label{font-weight:700;font-size:13px;margin-top:8px;display:block}select,input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;background:white;font-size:15px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.worker{display:flex;gap:12px;align-items:center}.photo{width:70px;height:70px;border-radius:16px;object-fit:cover;border:3px solid #dbeafe}.bigPhoto{width:115px;height:115px;border-radius:20px;object-fit:cover;border:4px solid #dbeafe}.pill{display:inline-block;padding:5px 10px;border-radius:999px;font-weight:800;font-size:12px}.ok{background:#dcfce7;color:#166534}.bad{background:#fee2e2;color:#991b1b}.mid{background:#fef3c7;color:#92400e}.tableWrap{overflow:auto}.table{width:100%;border-collapse:collapse;font-size:13px}.table th{background:#071a46;color:white;text-align:left;padding:10px;white-space:nowrap}.table td{border-bottom:1px solid #e5e7eb;padding:9px;white-space:nowrap}.qrbox{text-align:center;border:2px dashed #93c5fd;background:#f8fbff;border-radius:18px;padding:16px}.qrbox img{width:210px;max-width:100%}.mini{font-size:12px;color:#64748b}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tab{padding:10px 14px;border-radius:999px;border:1px solid #cbd5e1;background:white;font-weight:800;cursor:pointer}.tab.active{background:#061b49;color:white}canvas{width:100%;height:240px;background:white;border-radius:14px;border:1px solid #dbeafe}.hidden{display:none}.alert{padding:10px;border-radius:12px;background:#eef6ff;border:1px solid #bfdbfe;color:#0c4a6e;font-weight:700}.danger{background:#fff1f2;border-color:#fecdd3;color:#9f1239}
+    @media(max-width:850px){.g2,.g3,.g4{grid-template-columns:1fr}.header h1{font-size:21px}.wrap{padding:10px}.row{grid-template-columns:1fr}.btn{font-size:14px}.photo{width:58px;height:58px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <img src="logo.png" class="logo" alt="Logo empresa">
+    <h1>Modo Obra PRO - Control Asistencia DS44</h1>
+    <p>Un solo QR general · Registro por trabajador · Documentación laboral · Visualización en tiempo real</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('marcar',this)">Marcar asistencia</button>
+    <button class="tab" onclick="showTab('qr',this)">QR general</button>
+    <button class="tab" onclick="showTab('panel',this)">Panel tiempo real</button>
+    <button class="tab" onclick="showTab('trabajadores',this)">Trabajadores</button>
+  </div>
+
+  <section id="marcar" class="tabsec">
+    <div class="grid g2">
+      <div class="card">
+        <h2>Marcación de asistencia</h2>
+        <div class="alert" id="horarioInfo"></div>
+        <label>Proyecto / Obra</label>
+        <select id="proyecto"></select>
+        <label>Trabajador</label>
+        <select id="trabajador" onchange="renderSelectedWorker()"></select>
+        <div id="workerCard" style="margin:14px 0"></div>
+        <div class="grid g2">
+          <button class="btn green" onclick="registrar('ENTRADA')">Entrada</button>
+          <button class="btn amber" onclick="registrar('SALIDA COLACION')">Salida colación</button>
+          <button class="btn blue" onclick="registrar('RETORNO COLACION')">Retorno colación</button>
+          <button class="btn red" onclick="registrar('SALIDA')">Salida</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Control documental DS44</h2>
+        <p class="mini">Selecciona Cumple / No cumple para el trabajador elegido. Queda guardado en el navegador y se exporta en CSV.</p>
+        <div class="grid g3">
+          <div><b>Contrato de trabajo</b><button class="btn green" onclick="docStatus('contrato','CUMPLE')">Cumple</button><button class="btn red" style="margin-top:6px" onclick="docStatus('contrato','NO CUMPLE')">No cumple</button></div>
+          <div><b>Ficha contratación</b><button class="btn green" onclick="docStatus('ficha','CUMPLE')">Cumple</button><button class="btn red" style="margin-top:6px" onclick="docStatus('ficha','NO CUMPLE')">No cumple</button></div>
+          <div><b>Charla práctica y teórica DS44</b><button class="btn green" onclick="docStatus('charla','CUMPLE')">Cumple</button><button class="btn red" style="margin-top:6px" onclick="docStatus('charla','NO CUMPLE')">No cumple</button></div>
+        </div>
+        <div id="docResumen" style="margin-top:14px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="qr" class="tabsec hidden">
+    <div class="grid g2">
+      <div class="card qrbox">
+        <h2>QR general único de obra</h2>
+        <img id="qrGeneral" alt="QR general">
+        <p><b>Este es el único QR que deben escanear todos los trabajadores.</b></p>
+        <p class="mini">Imprime este QR y colócalo en acceso de obra, oficina o punto de control.</p>
+        <button class="btn dark" onclick="window.print()">Imprimir QR</button>
+      </div>
+      <div class="card">
+        <h2>Horario de jornada</h2>
+        <p><b>Lunes a jueves</b>: 08:00 a 13:00 · Colación 13:00 a 14:00 · 14:00 a 18:00 hrs</p>
+        <p><b>Viernes</b>: 08:00 a 14:00 hrs</p>
+        <p class="alert">El sistema marca automáticamente hora, fecha, trabajador, obra, tipo de marcación y estado horario.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel" class="tabsec hidden">
+    <div class="grid g4">
+      <div class="card"><div class="stat">Trabajadores</div><div class="num" id="stTrab">0</div></div>
+      <div class="card"><div class="stat">Presentes hoy</div><div class="num" id="stPres">0</div></div>
+      <div class="card"><div class="stat">Marcaciones hoy</div><div class="num" id="stMarc">0</div></div>
+      <div class="card"><div class="stat">Cumplimiento doc.</div><div class="num" id="stDoc">0%</div></div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><h2>Gráfico asistencia tiempo real</h2><canvas id="chart" width="700" height="260"></canvas></div>
+      <div class="card"><h2>Acciones</h2><button class="btn dark" onclick="exportCSV()">Exportar asistencia CSV</button><button class="btn ghost" style="margin-top:8px" onclick="exportDocsCSV()">Exportar control documental CSV</button><button class="btn red" style="margin-top:8px" onclick="if(confirm('¿Borrar registros del navegador?')){localStorage.removeItem('asistenciasPRO');localStorage.removeItem('docsPRO');renderAll()} ">Borrar registros demo</button><p class="mini">Versión sin build: guarda datos en el navegador del dispositivo. Para multiusuario real en nube se conecta Firebase/Supabase.</p></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h2>Registro de asistencia</h2><div class="tableWrap"><table class="table" id="tablaAsistencia"></table></div></div>
+  </section>
+
+  <section id="trabajadores" class="tabsec hidden">
+    <div class="card"><h2>Nómina de trabajadores</h2><div class="tableWrap"><table class="table" id="tablaTrabajadores"></table></div></div>
+  </section>
+</div>
+<script>
+const proyectos=['NEGRETE COIHUE','TREHUACO','COIHUECO','MULCHEN','CHILLAN'];
+const trabajadores=[
+{id:'T01',nombre:'PEDRO ORLANDO MOLINA MUÑOZ',rut:'11.417.521-8',cargo:'MAESTRO CARPINTERO',foto:'fotos/pedro_molina.png'},
+{id:'T02',nombre:'CARLOS PATRICIO TOLEDO TOLEDO',rut:'11.417.685-0',cargo:'JORNAL',foto:'fotos/carlos_toledo.png'},
+{id:'T03',nombre:'RAMON LUIS VEAS ABRIGO',rut:'10.912.676-4',cargo:'JORNAL',foto:'fotos/ramon_veas.png'},
+{id:'T04',nombre:'LUIS ANDRES CEA DIAZ',rut:'16.512.556-8',cargo:'MAESTRO CARPINTERO',foto:'fotos/luis_cea.png'},
+{id:'T05',nombre:'VICTOR FRANCISCO VERA CISTERNAS',rut:'15.741.448-8',cargo:'INGENIERO PREVENCION DE RIESGOS',foto:'fotos/victor_vera.png'},
+{id:'T06',nombre:'JUAN CARLOS LUNA CARILAO',rut:'15.864.974-8',cargo:'TRABAJADOR',foto:'fotos/juan_luna.png'},
+{id:'T07',nombre:'RAFAEL JACOB URIBE MALDONADO',rut:'13.617.879-2',cargo:'JEFE DE TERRENO',foto:'fotos/rafael_uribe.png'},
+{id:'T08',nombre:'RICARDO JESUS PARRA MOLINA',rut:'19.487.041-6',cargo:'RESIDENTE DE OBRA',foto:'fotos/ricardo_parra.png'},
+{id:'T09',nombre:'CARLOS MANUEL VILLARROEL CARO',rut:'12.204.558-7',cargo:'TRABAJADOR',foto:'fotos/carlos_villarroel.png'}
+];
+function today(){return new Date().toISOString().slice(0,10)}
+function nowTime(){return new Date().toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+function getA(){return JSON.parse(localStorage.getItem('asistenciasPRO')||'[]')}
+function setA(x){localStorage.setItem('asistenciasPRO',JSON.stringify(x))}
+function getD(){return JSON.parse(localStorage.getItem('docsPRO')||'{}')}
+function setD(x){localStorage.setItem('docsPRO',JSON.stringify(x))}
+function currentWorker(){return trabajadores.find(w=>w.id===document.getElementById('trabajador').value)||trabajadores[0]}
+function showTab(id,btn){document.querySelectorAll('.tabsec').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderAll()}
+function scheduleState(tipo){const d=new Date();const day=d.getDay();const min=d.getHours()*60+d.getMinutes(); if(day===0||day===6)return 'FUERA DE JORNADA'; if(day===5){ if(tipo==='ENTRADA')return min<=8*60?'A HORARIO':'ATRASO'; if(tipo==='SALIDA')return min>=14*60?'OK':'SALIDA ANTICIPADA'; return 'NO APLICA VIERNES'; } if(tipo==='ENTRADA')return min<=8*60?'A HORARIO':'ATRASO'; if(tipo==='SALIDA COLACION')return min>=13*60?'OK':'ANTES DE HORARIO'; if(tipo==='RETORNO COLACION')return min<=14*60+5?'OK':'ATRASO RETORNO'; if(tipo==='SALIDA')return min>=18*60?'OK':'SALIDA ANTICIPADA'; return 'OK'}
+function horarioTexto(){const d=new Date().getDay();return d===5?'Horario viernes: 08:00 a 14:00 hrs':'Horario lunes a jueves: 08:00-13:00 · Colación 13:00-14:00 · 14:00-18:00 hrs'}
+function registrar(tipo){const w=currentWorker(), p=document.getElementById('proyecto').value; const r={id:Date.now(),fecha:today(),hora:nowTime(),tipo,estado:scheduleState(tipo),proyecto:p,nombre:w.nombre,rut:w.rut,cargo:w.cargo}; const a=getA(); a.unshift(r); setA(a); renderAll(); alert('Marcación registrada: '+tipo+' - '+w.nombre)}
+function docStatus(campo,valor){const w=currentWorker(); const d=getD(); if(!d[w.rut])d[w.rut]={contrato:'PENDIENTE',ficha:'PENDIENTE',charla:'PENDIENTE'}; d[w.rut][campo]=valor; setD(d); renderAll()}
+function renderSelectedWorker(){const w=currentWorker();document.getElementById('workerCard').innerHTML=`<div class='worker'><img class='bigPhoto' src='${w.foto}'><div><h3>${w.nombre}</h3><p><b>RUT:</b> ${w.rut}</p><p><b>Cargo:</b> ${w.cargo}</p></div></div>`; renderDocs()}
+function renderDocs(){const w=currentWorker();const d=getD()[w.rut]||{contrato:'PENDIENTE',ficha:'PENDIENTE',charla:'PENDIENTE'}; const pill=v=>`<span class='pill ${v==='CUMPLE'?'ok':v==='NO CUMPLE'?'bad':'mid'}'>${v}</span>`; document.getElementById('docResumen').innerHTML=`<h3>Estado documental trabajador</h3><p><b>${w.nombre}</b></p><p>Contrato: ${pill(d.contrato)} &nbsp; Ficha: ${pill(d.ficha)} &nbsp; Charla DS44: ${pill(d.charla)}</p>`}
+function renderStats(){const a=getA().filter(x=>x.fecha===today()); const presentes=new Set(a.filter(x=>x.tipo==='ENTRADA').map(x=>x.rut)).size; const d=getD(); let ok=0,total=trabajadores.length*3; trabajadores.forEach(w=>{['contrato','ficha','charla'].forEach(k=>{if(d[w.rut]?.[k]==='CUMPLE')ok++})}); document.getElementById('stTrab').textContent=trabajadores.length;document.getElementById('stPres').textContent=presentes;document.getElementById('stMarc').textContent=a.length;document.getElementById('stDoc').textContent=Math.round(ok/total*100)+'%'}
+function renderTables(){let a=getA();document.getElementById('tablaAsistencia').innerHTML='<tr><th>Fecha</th><th>Hora</th><th>Tipo</th><th>Estado</th><th>Trabajador</th><th>RUT</th><th>Cargo</th><th>Proyecto</th></tr>'+a.map(x=>`<tr><td>${x.fecha}</td><td>${x.hora}</td><td>${x.tipo}</td><td>${x.estado}</td><td>${x.nombre}</td><td>${x.rut}</td><td>${x.cargo}</td><td>${x.proyecto}</td></tr>`).join(''); const d=getD(); const pill=v=>`<span class='pill ${v==='CUMPLE'?'ok':v==='NO CUMPLE'?'bad':'mid'}'>${v||'PENDIENTE'}</span>`;document.getElementById('tablaTrabajadores').innerHTML='<tr><th>Foto</th><th>Nombre</th><th>RUT</th><th>Cargo</th><th>Contrato</th><th>Ficha</th><th>Charla DS44</th></tr>'+trabajadores.map(w=>`<tr><td><img class='photo' src='${w.foto}'></td><td>${w.nombre}</td><td>${w.rut}</td><td>${w.cargo}</td><td>${pill(d[w.rut]?.contrato)}</td><td>${pill(d[w.rut]?.ficha)}</td><td>${pill(d[w.rut]?.charla)}</td></tr>`).join('')}
+function drawChart(){const c=document.getElementById('chart'); if(!c)return; const ctx=c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height); const tipos=['ENTRADA','SALIDA COLACION','RETORNO COLACION','SALIDA']; const a=getA().filter(x=>x.fecha===today()); const counts=tipos.map(t=>a.filter(x=>x.tipo===t).length); const max=Math.max(1,...counts); ctx.font='14px Arial'; ctx.fillStyle='#0f172a'; ctx.fillText('Marcaciones del día',20,24); tipos.forEach((t,i)=>{const h=(counts[i]/max)*160; const x=50+i*155; ctx.fillStyle=['#16a34a','#f59e0b','#064cc2','#dc2626'][i]; ctx.fillRect(x,220-h,80,h); ctx.fillStyle='#0f172a'; ctx.fillText(counts[i],x+32,210-h); ctx.fillText(t.replace(' COLACION',''),x-10,245);});}
+function exportCSV(){const rows=[['Fecha','Hora','Tipo','Estado','Trabajador','RUT','Cargo','Proyecto'],...getA().map(x=>[x.fecha,x.hora,x.tipo,x.estado,x.nombre,x.rut,x.cargo,x.proyecto])]; downloadCSV(rows,'asistencia_modo_obra_pro.csv')}
+function exportDocsCSV(){const d=getD(); const rows=[['Nombre','RUT','Cargo','Contrato','Ficha Contratacion','Charla Practica Teorica DS44'],...trabajadores.map(w=>[w.nombre,w.rut,w.cargo,d[w.rut]?.contrato||'PENDIENTE',d[w.rut]?.ficha||'PENDIENTE',d[w.rut]?.charla||'PENDIENTE'])]; downloadCSV(rows,'control_documental_ds44.csv')}
+function downloadCSV(rows,name){const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\n'); const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=name; a.click(); URL.revokeObjectURL(url)}
+function renderAll(){document.getElementById('horarioInfo').textContent=horarioTexto(); renderSelectedWorker(); renderStats(); renderTables(); drawChart()}
+function init(){document.getElementById('proyecto').innerHTML=proyectos.map(p=>`<option>${p}</option>`).join('');document.getElementById('trabajador').innerHTML=trabajadores.map(w=>`<option value='${w.id}'>${w.nombre} - ${w.cargo}</option>`).join(''); const link=location.origin+location.pathname+'?modo=marcar'; document.getElementById('qrGeneral').src='https://api.qrserver.com/v1/create-qr-code/?size=260x260&data='+encodeURIComponent(link); renderAll(); if(new URLSearchParams(location.search).get('modo')==='marcar'){}}
+init();
+</script>
+</body>
+</html>
